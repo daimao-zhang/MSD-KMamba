@@ -237,17 +237,6 @@ def evaluate(model, loader, device, desc, log_file=None):
             f.write(msg + '\n')
     return mean_metric(dice_avg)
 
-def orthogonality_loss(features1, features2):
-    B, C, H, W, D = features1.shape
-    f1 = features1.view(B, C, -1)  # [B,C,N]
-    f2 = features2.view(B, C, -1)  # [B,C,N]
-    
-    f1 = F.normalize(f1, dim=2)
-    f2 = F.normalize(f2, dim=2)
-    
-    corr = torch.bmm(f1, f2.transpose(1,2))  # [B,C,C]
-    identity = torch.eye(C, device=features1.device).unsqueeze(0)
-    return F.mse_loss(corr, identity)
 
 # -------------------
 # 4. 设置随机种子确保复现
@@ -270,10 +259,10 @@ def parse_args():
     parser.add_argument('--batch_size', type=int, default=1, help='批大小')
     parser.add_argument('--epochs', type=int, default=300, help='训练轮数')
     parser.add_argument('--lr', type=float, default=1e-4, help='学习率')
-    parser.add_argument('--train_log', type=str, default='results/train_ecadoublempla.txt', help='训练日志路径')
-    parser.add_argument('--test_log', type=str, default='results/test_ecadoublempla.txt', help='测试日志路径')
+    parser.add_argument('--train_log', type=str, default='results/train_.txt', help='训练日志路径')
+    parser.add_argument('--test_log', type=str, default='results/test_.txt', help='测试日志路径')
     parser.add_argument('--weight_dir', type=str, default='weights', help='模型权重保存目录')
-    parser.add_argument('--best_model_name', type=str, default='best_ecadoublempla.pth', help='最佳模型文件名')
+    parser.add_argument('--best_model_name', type=str, default='best_.pth', help='最佳模型文件名')
     return parser.parse_args()
 
 
