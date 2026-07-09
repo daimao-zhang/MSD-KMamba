@@ -20,7 +20,7 @@ current_dir = os.path.dirname(os.path.abspath(__file__))
 parent_dir = os.path.dirname(current_dir)
 # 将父目录添加到模块搜索路径
 sys.path.append(parent_dir)
-from NewUNet_model.baselineECAdoubleMPLA import *
+from msdkmamba import model
 # from monai.networks.nets.segresnet import SegResNet
 # -------------------
 # 1. 多模态 Dataset
