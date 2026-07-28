@@ -27,7 +27,7 @@ class MSDKMamba(nn.Module):
         self.outc = OutConv(feature[0], num_classes)
         self.silu = nn.SiLU()
 
-        # Hyperparameter definition for HGCN_BLOCK initialization
+        # Hyperparameter definition for Hsa_BLOCK initialization
         kernel_size = 3
         stride = 1
         conv_bias = False
@@ -46,7 +46,7 @@ class MSDKMamba(nn.Module):
                                                        kernel_size, stride, conv_bias, nn.ReLU, {}, norm_op, {},
                                                        dropout_op, {},
                                                        layer_eps, drop_path, hgConvs=hgConv, order=order))
-        # Bidirectional window Mamba layers for global long-range dependency modeling
+        # BKM layers for global long-range dependency modeling
         self.mamba_1 = BKM(feature[3])
         self.mamba_2 = BKM(feature[3])
 
@@ -63,7 +63,7 @@ class MSDKMamba(nn.Module):
             nn.BatchNorm3d(feature[3]),
             nn.ReLU(inplace=True))
 
-        # Multi-path fusion module for pyramid features and deep Mamba features
+        # Multi fusion module for pyramid features and deep Mamba features
         self.mpafusion = MpFusion(feature[3], feature[3], feature[3])
         self.relu = nn.ReLU(inplace=True)
 
@@ -91,10 +91,10 @@ class MSDKMamba(nn.Module):
         x1 = self.inc(x)
         # Print intermediate feature shape for debugging
         # print("x1 shape:", x1.shape)      # torch.Size([1, 32, 128, 128, 128])
-        x2 = self.hgcn_block_1(x1)  # Hierarchical Graph Convolution block 1
-        x3 = self.hgcn_block_2(x2)
+        x2 = self.hsa_block_1(x1)  # HSA block 1
+        x3 = self.hsa_block_2(x2)
         x4 = self.down3(x3)
-        x4 = self.silu(self.mamba_1(x4))  # Bi-window Mamba global modeling
+        x4 = self.silu(self.mamba_1(x4))  # Bk Mamba global modeling
         x5 = self.down4(x4)
         x5 = self.silu(self.mamba_2(x5))
 
@@ -184,7 +184,7 @@ if __name__ == '__main__':
     # # x = torch.rand(1, 2, 15, 320, 320).to(device)
     # # x = torch.rand(1, 4, 128, 128, 128).to(device)
     # x = torch.rand(1, 1, 64, 64, 64).to(device)
-    # net = newtest_HGCNcpam1(in_channels=1, num_classes=2).to(device)
+    # net = MSDKMamba(in_channels=1, num_classes=2).to(device)
     # y = net(x)
     # flops = FlopCountAnalysis(net, x)
     # print('flops:', flops.total())
